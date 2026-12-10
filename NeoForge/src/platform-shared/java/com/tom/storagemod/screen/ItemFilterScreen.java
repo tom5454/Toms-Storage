@@ -3,8 +3,8 @@ package com.tom.storagemod.screen;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -45,19 +45,18 @@ public class ItemFilterScreen extends AbstractFilteredScreen<ItemFilterMenu> {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		buttonMatchNBT.setState(menu.matchNBT);
 		buttonAllowList.setState(menu.allowList);
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 	}
 
 	@Override
-	public void extractBackground(final GuiGraphicsExtractor gr, final int mouseX, final int mouseY,
-			final float a) {
-		super.extractBackground(gr, mouseX, mouseY, a);
+	public void extractBackground(final GuiGraphicsExtractor gr) {
+		super.extractBackground(gr);
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		gr.blit(RenderPipelines.GUI_TEXTURED, DISPENSER_GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		gr.blit(GuiPipeline.TEXTURED, DISPENSER_GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 
 	@Override

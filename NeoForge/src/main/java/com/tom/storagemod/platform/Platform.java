@@ -46,7 +46,6 @@ import com.tom.storagemod.platform.GameObject.GameRegistry;
 import com.tom.storagemod.platform.GameObject.GameRegistryBE;
 
 import io.netty.buffer.ByteBuf;
-import top.theillusivec4.curios.api.CuriosCapability;
 
 public class Platform {
 
@@ -100,12 +99,12 @@ public class Platform {
 
 	private static boolean curios = ModList.get().isLoaded("curios");
 	public static <T> T checkExtraSlots(Player player, Predicate<ItemStack> is, T def, Function<ItemStack, T> map) {
-		if(curios) {
+		/*if(curios) {
 			var handler = player.getCapability(CuriosCapability.INVENTORY);
 			if (handler == null)return def;
 			var s = handler.findCurios(is);
 			if(!s.isEmpty())return map.apply(s.get(0).stack());
-		}
+		}*/
 		return def;
 	}
 

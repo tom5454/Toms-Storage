@@ -1,12 +1,12 @@
 {
   "type": "neoforge",
-  "name": "toms_storage-26.3",
-  "mcVer": "26.3",
-  "verId": "26.3",
-  "display": "[NeoForge] Tom's Storage 26.3",
+  "name": "toms_storage-26.4",
+  "mcVer": "26.4",
+  "verId": "26.4",
+  "display": "[NeoForge] Tom's Storage 26.4",
   "onGit": true,
   "subver": [
-	"26.3"
+	"26.4"
   ],
   "versionType": "release",
   "j25": true,

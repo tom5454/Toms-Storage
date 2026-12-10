@@ -35,7 +35,7 @@ import com.tom.storagemod.util.IDataReceiver;
 public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFillTerminal, IDataReceiver {
 	public static class SlotCrafting extends Slot {
 		public SlotCrafting(Container inventoryIn, int index, int xPosition, int yPosition) {
-			super(inventoryIn, index, xPosition, yPosition);
+			super(inventoryIn, index, xPosition, yPosition, Section.INPUT);
 		}
 	}
 

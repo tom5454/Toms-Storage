@@ -12,12 +12,12 @@ import java.util.stream.Collectors;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -76,16 +76,15 @@ public class InventoryLinkScreen extends TSContainerScreen<InventoryLinkMenu> im
 	}
 
 	@Override
-	public void extractBackground(final GuiGraphicsExtractor gr, final int mouseX, final int mouseY,
-			final float a) {
-		super.extractBackground(gr, mouseX, mouseY, a);
+	public void extractBackground(final GuiGraphicsExtractor gr) {
+		super.extractBackground(gr);
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		gr.blit(RenderPipelines.GUI_TEXTURED, gui, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		gr.blit(GuiPipeline.TEXTURED, gui, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
 		graphics.text(font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
 		graphics.text(font, I18n.get("label.toms_storage.inventory_connector.beacon_level", menu.beaconLvl), this.titleLabelX, this.titleLabelY + 10, 0xFF404040, false);
 	}
@@ -168,14 +167,9 @@ public class InventoryLinkScreen extends TSContainerScreen<InventoryLinkMenu> im
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
-	}
-
-	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		super.extractTooltip(graphics, mouseX, mouseY);
-		channelsList.tooltip(graphics, mouseX, mouseY);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		channelsList.tooltip(graphics);
 	}
 
 	@Override
@@ -216,7 +210,7 @@ public class InventoryLinkScreen extends TSContainerScreen<InventoryLinkMenu> im
 		}
 
 		@Override
-		protected void renderTooltip(GuiGraphicsExtractor graphics, LinkChannel data, int mouseX, int mouseY) {
+		protected void renderTooltip(GuiGraphicsExtractor graphics, LinkChannel data) {
 			List<Component> tt = new ArrayList<>();
 			if (!data.ownerName().isEmpty()) {
 				boolean owner = data.owner().equals(minecraft.player.getUUID());
@@ -226,13 +220,12 @@ public class InventoryLinkScreen extends TSContainerScreen<InventoryLinkMenu> im
 			}
 			tt.add(Component.translatable("tooltip.toms_storage.inv_link." + (data.publicChannel() ? "public" : "private")));
 
-			graphics.setComponentTooltipForNextFrame(font, tt, mouseX, mouseY);
+			graphics.setComponentTooltipForNextFrame(font, tt, graphics.mouseX(), graphics.mouseY());
 		}
 
 		@Override
-		protected void renderEntry(GuiGraphicsExtractor st, int x, int y, int width, int height, LinkChannel id, int mouseX,
-				int mouseY, float pt) {
-			st.blitSprite(RenderPipelines.GUI_TEXTURED, id.publicChannel() ? publicChannel : privateChannel, x + width - 16, y, 16, 16);
+		protected void renderEntry(GuiGraphicsExtractor st, int x, int y, int width, int height, LinkChannel id) {
+			st.blitSprite(GuiPipeline.TEXTURED, id.publicChannel() ? publicChannel : privateChannel, x + width - 16, y, 16, 16);
 		}
 
 		@Override

@@ -7,6 +7,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 
 import com.tom.storagemod.Content;
@@ -45,31 +46,23 @@ public class ItemFilterMenu extends AbstractFilteredMenu {
 
 		for(int i = 0; i < 3; ++i) {
 			for(int j = 0; j < 3; ++j) {
-				this.addSlot(new PhantomSlot(inv, j + i * 3, 62 + j * 18, 17 + i * 18));
+				this.addSlot(new PhantomSlot(inv, j + i * 3, 62 + j * 18, 17 + i * 18, Section.CONTAINER));
 			}
 		}
 
-		for(int k = 0; k < 3; ++k) {
-			for(int i1 = 0; i1 < 9; ++i1) {
-				this.addSlot(new Slot(pinv, i1 + k * 9 + 9, 8 + i1 * 18, 84 + k * 18));
-			}
-		}
-
-		for(int l = 0; l < 9; ++l) {
-			this.addSlot(new Slot(pinv, l, 8 + l * 18, 142));
-		}
+		addInventoryExtendedSlots(pinv, 8, 84);
 	}
 
 	@Override
 	public boolean clickMenuButton(Player p_38875_, int btn) {
 		boolean v = (btn & 1) != 0;
 		btn >>= 1;
-		if(btn == 0) {
-			filter.setMatchNBT(v);
-		} else if(btn == 1) {
-			filter.setAllowList(v);
-		}
-		return false;
+			if(btn == 0) {
+				filter.setMatchNBT(v);
+			} else if(btn == 1) {
+				filter.setAllowList(v);
+			}
+			return false;
 	}
 
 	/**

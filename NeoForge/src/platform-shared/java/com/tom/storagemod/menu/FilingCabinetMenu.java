@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 
 import com.tom.storagemod.Content;
@@ -34,7 +35,7 @@ public class FilingCabinetMenu extends AbstractContainerMenu {
 
 		for (int j = 0; j < this.containerRows; ++j) {
 			for (int k = 0; k < 9; ++k) {
-				this.addSlot(new Slot(this.container, k + j * 9, 8 + k * 18, 18 + j * 18) {
+				this.addSlot(new Slot(this.container, k + j * 9, 8 + k * 18, 18 + j * 18, Section.CONTAINER) {
 
 					@Override
 					public int getMaxStackSize() {
@@ -85,15 +86,7 @@ public class FilingCabinetMenu extends AbstractContainerMenu {
 			}
 		}
 
-		for (int l = 0; l < 3; ++l) {
-			for (int j1 = 0; j1 < 9; ++j1) {
-				this.addSlot(new Slot(pinv, j1 + l * 9 + 9, 8 + j1 * 18, 103 + l * 18 + i));
-			}
-		}
-
-		for (int i1 = 0; i1 < 9; ++i1) {
-			this.addSlot(new Slot(pinv, i1, 8 + i1 * 18, 161 + i));
-		}
+		addStandardInventorySlots(pinv, 8, 103);
 	}
 
 	@Override

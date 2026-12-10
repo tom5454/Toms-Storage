@@ -303,7 +303,7 @@ public class ClientUtil {
 
 		if (!messages.isEmpty()) {
 			var lines = messages.stream().map(e -> ClientTooltipComponent.create(e.getVisualOrderText())).toList();
-			gr.tooltip(mc.font, lines, 5, 25, DefaultTooltipPositioner.INSTANCE, null, false);
+			gr.tooltip(mc.font, lines, 5, 25, DefaultTooltipPositioner.INSTANCE, null, 0);
 		}
 	}
 }

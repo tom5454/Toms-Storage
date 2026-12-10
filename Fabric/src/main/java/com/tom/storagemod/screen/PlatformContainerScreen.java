@@ -4,7 +4,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
 
 public abstract class PlatformContainerScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> implements IScreen {
 
@@ -22,9 +21,5 @@ public abstract class PlatformContainerScreen<T extends AbstractContainerMenu> e
 
 	public int getTopPos() {
 		return topPos;
-	}
-
-	public Slot getHoveredSlot() {
-		return hoveredSlot;
 	}
 }

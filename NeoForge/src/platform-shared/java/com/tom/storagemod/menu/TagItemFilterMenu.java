@@ -11,6 +11,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -36,18 +37,10 @@ public class TagItemFilterMenu extends AbstractFilteredMenu {
 
 	public TagItemFilterMenu(int wid, Inventory pinv) {
 		super(Content.tagItemFilterMenu.get(), wid, pinv);
-		this.addSlot(new PhantomSlot(new SimpleContainer(1), 0, 8, 15));
+		this.addSlot(new PhantomSlot(new SimpleContainer(1), 0, 8, 15, Section.CONTAINER));
 		this.isValid = () -> true;
 
-		for(int k = 0; k < 3; ++k) {
-			for(int i1 = 0; i1 < 9; ++i1) {
-				this.addSlot(new Slot(pinv, i1 + k * 9 + 9, 8 + i1 * 18, 84 + k * 18));
-			}
-		}
-
-		for(int l = 0; l < 9; ++l) {
-			this.addSlot(new Slot(pinv, l, 8 + l * 18, 142));
-		}
+		addStandardInventorySlots(pinv, 8, 84);
 		addDataSlot(DataSlots.create(v -> allowList = v == 1, () -> filter.isAllowList() ? 1 : 0));
 	}
 

@@ -5,7 +5,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -18,15 +17,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.networking.v1.FriendlyByteBufs;
-import net.fabricmc.loader.api.FabricLoader;
-import net.irisshaders.iris.pipeline.IrisPipelines;
-import net.irisshaders.iris.pipeline.programs.ShaderKey;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.block.Block;
@@ -37,7 +34,6 @@ import net.minecraft.world.level.storage.TagValueInput;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import com.tom.storagemod.block.entity.PaintedBlockEntity;
 import com.tom.storagemod.client.ClientUtil;
@@ -62,14 +58,15 @@ public class StorageModClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		MenuScreens.register(Content.storageTerminalMenu.get(), StorageTerminalScreen::new);
-		MenuScreens.register(Content.craftingTerminalMenu.get(), CraftingTerminalScreen::new);
-		MenuScreens.register(Content.invConfigMenu.get(), InventoryConfiguratorScreen::new);
-		MenuScreens.register(Content.levelEmitterMenu.get(), LevelEmitterScreen::new);
-		MenuScreens.register(Content.inventoryLink.get(), InventoryLinkScreen::new);
-		MenuScreens.register(Content.itemFilterMenu.get(), ItemFilterScreen::new);
-		MenuScreens.register(Content.tagItemFilterMenu.get(), TagItemFilterScreen::new);
-		MenuScreens.register(Content.filingCabinetMenu.get(), FilingCabinetScreen::new);
+		var reg = (WritableRegistry<MenuScreens.ScreenConstructor<?,?>>) BuiltInClientRegistries.MENU_SCREEN;
+		MenuScreens.register(reg, Content.storageTerminalMenu.get(), StorageTerminalScreen::new);
+		MenuScreens.register(reg, Content.craftingTerminalMenu.get(), CraftingTerminalScreen::new);
+		MenuScreens.register(reg, Content.invConfigMenu.get(), InventoryConfiguratorScreen::new);
+		MenuScreens.register(reg, Content.levelEmitterMenu.get(), LevelEmitterScreen::new);
+		MenuScreens.register(reg, Content.inventoryLink.get(), InventoryLinkScreen::new);
+		MenuScreens.register(reg, Content.itemFilterMenu.get(), ItemFilterScreen::new);
+		MenuScreens.register(reg, Content.tagItemFilterMenu.get(), TagItemFilterScreen::new);
+		MenuScreens.register(reg, Content.filingCabinetMenu.get(), FilingCabinetScreen::new);
 
 		ClientPlayNetworking.registerGlobalReceiver(DataPacket.ID, (p, c) -> {
 			if(Minecraft.getInstance().gui.screen() instanceof IDataReceiver d) {
@@ -111,7 +108,7 @@ public class StorageModClient implements ClientModInitializer {
 			}
 		}, Content.paintedTrim.get(), Content.invCableFramed.get(), Content.invCableConnectorFramed.get(), Content.invProxy.get());
 
-		LevelRenderEvents.END_MAIN.register(ctx -> {
+		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> {
 			PoseStack ps = ctx.poseStack();
 			SubmitNodeCollector snc = ctx.submitNodeCollector();
 			ps.pushPose();
@@ -149,7 +146,7 @@ public class StorageModClient implements ClientModInitializer {
 			ClientUtil.collectExtraTooltips(s, l);
 		});
 
-		HudElementRegistry.addLast(Identifier.tryBuild(StorageMod.modid, "configurator_hud"), (gr, tr) -> ClientUtil.drawConfiguratorOverlay(gr));
+		HudElementRegistry.addLast(Identifier.tryBuild(StorageMod.modid, "configurator_hud"), ClientUtil::drawConfiguratorOverlay);
 
 		//if (StorageMod.polymorph)PolymorphTerminalWidget.register();
 	}
@@ -163,13 +160,5 @@ public class StorageModClient implements ClientModInitializer {
 
 	private static void bindPaintedModel(Set<BlockState> states, GameObject<? extends Block> block) {
 		states.addAll(block.get().getStateDefinition().getPossibleStates());
-	}
-
-	public static Supplier<RenderPipeline> registerPipeline(Supplier<RenderPipeline> factory) {
-		var p = factory.get();
-		RenderPipelines.register(p);
-		if (FabricLoader.getInstance().isModLoaded("iris"))
-			IrisPipelines.assignPipeline(p, ShaderKey.LINES);
-		return () -> p;
 	}
 }

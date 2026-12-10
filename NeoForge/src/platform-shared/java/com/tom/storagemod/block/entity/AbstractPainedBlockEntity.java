@@ -1,7 +1,7 @@
 package com.tom.storagemod.block.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap.Builder;
 import net.minecraft.nbt.CompoundTag;
@@ -51,7 +51,7 @@ public abstract class AbstractPainedBlockEntity extends PlatformBlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+	public CompoundTag getUpdateTag(Provider provider) {
 		return saveWithFullMetadata(provider);
 	}
 

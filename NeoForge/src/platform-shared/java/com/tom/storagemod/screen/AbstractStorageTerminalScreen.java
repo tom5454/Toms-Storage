@@ -17,24 +17,21 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
-import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -376,7 +373,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		if(menu.itemsLoaded && ghostItems && KeyUtil.hasShiftDown()) {
 			if(!menu.noSort) {
 				List<TerminalItemStack> list = getMenu().itemListClientSorted;
@@ -394,9 +391,9 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			refreshItemList = true;
 			menu.itemListClient = new ArrayList<>(menu.itemList);
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 
-		if (this.insideScrollbar(mouseX, mouseY)) {
+		if (this.insideScrollbar(graphics.mouseX(), graphics.mouseY())) {
 			if (this.needsScrollBars()) {
 				graphics.requestCursor(this.isScrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
 			} else {
@@ -407,26 +404,26 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		int xscr = this.leftPos + 174;
 		int yscr = this.topPos + 18;
 		int yscr2 = yscr + rowCount * 18;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.needsScrollBars() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE, xscr, yscr + (int) ((yscr2 - yscr - 17) * this.currentScroll), 12, 15);
+		graphics.blitSprite(GuiPipeline.TEXTURED, this.needsScrollBars() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE, xscr, yscr + (int) ((yscr2 - yscr - 17) * this.currentScroll), 12, 15);
 
-		searchField.extractRenderState(graphics, mouseX, mouseY, a);
+		searchField.extractRenderState(graphics);
 
 		if(menu.beaconLvl >= 0) {
 			int x = 176;
 			int y = 24 + rowCount * 18;
 			graphics.item(new ItemStack(Items.BEACON), leftPos + x, topPos + y);
 
-			if(isHovering(x, y, 16, 16, mouseX, mouseY)) {
+			if(isHovering(x, y, 16, 16, graphics.mouseX(), graphics.mouseY())) {
 				String info;
 				if(Config.get().wirelessTermBeaconLvlCrossDim != -1 && menu.beaconLvl >= Config.get().wirelessTermBeaconLvlCrossDim)info = "\\" + I18n.get("tooltip.toms_storage.terminal_beacon.anywhere");
 				else if(Config.get().wirelessTermBeaconLvl != -1 && menu.beaconLvl >= Config.get().wirelessTermBeaconLvl)info = "\\" + I18n.get("tooltip.toms_storage.terminal_beacon.sameDim");
 				else info = "";
 				graphics.setComponentTooltipForNextFrame(font,
 						Arrays.stream(I18n.get("tooltip.toms_storage.terminal_beacon", menu.beaconLvl, info).split("\\\\")).
-						map(s -> (Component) Component.literal(s)).toList(), mouseX, mouseY);
+						map(s -> (Component) Component.literal(s)).toList(), graphics.mouseX(), graphics.mouseY());
 			}
 		}
-		if(isHovering(176, 4, 16, 10, mouseX, mouseY)) {
+		if(isHovering(176, 4, 16, 10, graphics.mouseX(), graphics.mouseY())) {
 			graphics.setComponentTooltipForNextFrame(font, List.of(
 					Component.translatable("tooltip.toms_storage.terminal_stat.slots",
 							menu.slotCount == Short.MAX_VALUE ?
@@ -440,9 +437,9 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 							),
 					Component.translatable("tooltip.toms_storage.terminal_stat.unique", menu.itemList.size())
 					),
-					mouseX, mouseY);
+					graphics.mouseX(), graphics.mouseY());
 		}
-		if (popup.extract(graphics, font, mouseX, mouseY)) {
+		if (popup.extract(graphics, font)) {
 			if (this.menu.getCarried().isEmpty() && slotIDUnderMouse != -1) {
 				SlotStorage slot = getMenu().storageSlotList.get(slotIDUnderMouse);
 				if(slot.stack != null) {
@@ -453,7 +450,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 								);
 					}
 					ItemStack is = slot.stack.getQuantity() == 0 ? slot.stack.getStack() : slot.stack.getActualStack();
-					graphics.setTooltipForNextFrame(font, is, mouseX, mouseY);
+					graphics.setTooltipForNextFrame(font, is, graphics.mouseX(), graphics.mouseY());
 					ClientUtil.setTooltip();
 				}
 			}
@@ -463,22 +460,22 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
-		super.extractLabels(graphics, xm, ym);
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
+		super.extractLabels(graphics);
 		graphics.text(font, "i", 180, 6, 0xFF404040, false);
-		slotIDUnderMouse = drawSlots(graphics, xm, ym);
+		slotIDUnderMouse = drawSlots(graphics);
 	}
 
-	protected int drawSlots(GuiGraphicsExtractor st, int mouseX, int mouseY) {
+	protected int drawSlots(GuiGraphicsExtractor st) {
 		StorageTerminalMenu term = getMenu();
 		int slotHover = -1;
 		for (int i = 0;i < term.storageSlotList.size();i++) {
-			if(drawSlot(st, term.storageSlotList.get(i), mouseX, mouseY))slotHover = i;
+			if(drawSlot(st, term.storageSlotList.get(i)))slotHover = i;
 		}
 		return slotHover;
 	}
 
-	protected boolean drawSlot(GuiGraphicsExtractor st, SlotStorage slot, int mouseX, int mouseY) {
+	protected boolean drawSlot(GuiGraphicsExtractor st, SlotStorage slot) {
 		if (slot.stack != null) {
 			try {
 				ItemStack stack = slot.stack.getStack().copyWithCount(1);
@@ -498,11 +495,13 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			}
 		}
 
+		int mouseX = st.mouseX();
+		int mouseY = st.mouseY();
 		if (mouseX >= leftPos + slot.xDisplayPosition - 1 && mouseY >= topPos + slot.yDisplayPosition - 1 && mouseX < leftPos + slot.xDisplayPosition + 17 && mouseY < topPos + slot.yDisplayPosition + 17) {
 			int l = slot.xDisplayPosition;
 			int t = slot.yDisplayPosition;
 			st.fill(l, t, l + 16, t + 16, -2130706433);
-			extractSlot(st, fakeSlotUnderMouse, mouseX, mouseY);
+			//extractSlot(st, fakeSlotUnderMouse, mouseX, mouseY);
 			return true;
 		}
 		return false;
@@ -592,7 +591,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			int yscr = this.topPos + 18;
 			int yscr2 = yscr + rowCount * 18;
 			this.currentScroll = ((float)event.y() - yscr - 7.5F) / (yscr2 - yscr - 15.0F);
-			this.currentScroll = Mth.clamp(this.currentScroll, 0.0F, 1.0F);
+			this.currentScroll = Math.clamp(this.currentScroll, 0.0F, 1.0F);
 			this.menu.scrollTo(this.currentScroll);
 			return true;
 		} else {
@@ -699,7 +698,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		} else {
 			int i = ((this.menu).itemListClientSorted.size() + 9 - 1) / 9 - 5;
 			this.currentScroll = (float)(this.currentScroll - p_mouseScrolled_5_ / i);
-			this.currentScroll = Mth.clamp(this.currentScroll, 0.0F, 1.0F);
+			this.currentScroll = Math.clamp(this.currentScroll, 0.0F, 1.0F);
 			this.menu.scrollTo(this.currentScroll);
 			return true;
 		}
@@ -708,26 +707,26 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	public abstract Identifier getGui();
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 
 		if(tallMode) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, getGui(), this.leftPos, this.topPos, 0, 0, this.imageWidth, slotStartY, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, getGui(), this.leftPos, this.topPos, 0, 0, this.imageWidth, slotStartY, 256, 256);
 			int guiStart = textureSlotCount * 18 + slotStartY;
 			int guiRStart = rowCount * 18 + slotStartY;
 			int guiSize = guiHeight - textureSlotCount * 18 - slotStartY;
-			graphics.blit(RenderPipelines.GUI_TEXTURED, getGui(), this.leftPos, this.topPos + guiRStart, 0, guiStart, this.imageWidth, guiSize, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, getGui(), this.leftPos, this.topPos + guiRStart, 0, guiStart, this.imageWidth, guiSize, 256, 256);
 			int scrollbarW = 25;
-			graphics.blit(RenderPipelines.GUI_TEXTURED, getGui(), this.leftPos, this.topPos + slotStartY, 0, slotStartY, slotStartX + 9 * 18 + scrollbarW, 18, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, getGui(), this.leftPos, this.topPos + slotStartY, 0, slotStartY, slotStartX + 9 * 18 + scrollbarW, 18, 256, 256);
 			for (int i = 1;i < rowCount - 1;i++) {
-				graphics.blit(RenderPipelines.GUI_TEXTURED, getGui(), this.leftPos, this.topPos + slotStartY + i * 18, 0, slotStartY + 18, slotStartX + 9 * 18 + scrollbarW, 18, 256, 256);
+				graphics.blit(GuiPipeline.TEXTURED, getGui(), this.leftPos, this.topPos + slotStartY + i * 18, 0, slotStartY + 18, slotStartX + 9 * 18 + scrollbarW, 18, 256, 256);
 			}
-			graphics.blit(RenderPipelines.GUI_TEXTURED, getGui(), this.leftPos, this.topPos + slotStartY + (rowCount - 1) * 18, 0, slotStartY + (textureSlotCount - 1) * 18, slotStartX + 9 * 18 + scrollbarW, 18, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, getGui(), this.leftPos, this.topPos + slotStartY + (rowCount - 1) * 18, 0, slotStartY + (textureSlotCount - 1) * 18, slotStartX + 9 * 18 + scrollbarW, 18, 256, 256);
 		} else
-			graphics.blit(RenderPipelines.GUI_TEXTURED, getGui(), this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, getGui(), this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
 		Slot offh = getMenu().offhand;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FLOATING_SLOT, this.leftPos + offh.x - 8, this.topPos + offh.y - 8, 32, 32);
+		graphics.blitSprite(GuiPipeline.TEXTURED, FLOATING_SLOT, this.leftPos + offh.x - 8, this.topPos + offh.y - 8, 32, 32);
 	}
 
 	protected void onUpdateSearch(String text) {}
@@ -738,7 +737,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		refreshItemList = true;
 	}
 
-	private FakeSlot fakeSlotUnderMouse = new FakeSlot();
+	/*private FakeSlot fakeSlotUnderMouse = new FakeSlot();
 	private static class FakeSlot extends Slot {
 		private static final Container DUMMY = new SimpleContainer(1);
 
@@ -758,15 +757,15 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		public ItemStack remove(int p_40227_) {
 			return ItemStack.EMPTY;
 		}
-	}
+	}*/
 
 	@Override
-	public Slot getHoveredSlot() {
-		Slot s = super.getHoveredSlot();
+	public SlotWidget getHoveredSlot() {
+		SlotWidget s = super.getHoveredSlot();
 		if(s != null)return s;
 		if(slotIDUnderMouse > -1 && getMenu().getSlotByID(slotIDUnderMouse).stack != null) {
-			fakeSlotUnderMouse.container.setItem(0, getMenu().getSlotByID(slotIDUnderMouse).stack.getStack());
-			return fakeSlotUnderMouse;
+			//fakeSlotUnderMouse.container.setItem(0, getMenu().getSlotByID(slotIDUnderMouse).stack.getStack());
+			//return fakeSlotUnderMouse;
 		}
 		return null;
 	}

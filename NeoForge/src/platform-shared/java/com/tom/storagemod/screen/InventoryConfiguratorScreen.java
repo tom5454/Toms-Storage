@@ -4,9 +4,10 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -88,21 +89,20 @@ public class InventoryConfiguratorScreen extends TSContainerScreen<InventoryConf
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		buttonPriority.setState(menu.priority);
 		buttonSide.setState(menu.side);
 		buttonSkip.setState(menu.skip);
 		buttonKeepLast.setState(menu.keepLast);
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 	}
 
 	@Override
-	public void extractBackground(final GuiGraphicsExtractor gr, final int mouseX, final int mouseY,
-			final float a) {
-		super.extractBackground(gr, mouseX, mouseY, a);
+	public void extractBackground(final GuiGraphicsExtractor gr) {
+		super.extractBackground(gr);
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		gr.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		gr.blit(GuiPipeline.TEXTURED, GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 
 	private void click(int id) {
@@ -111,8 +111,9 @@ public class InventoryConfiguratorScreen extends TSContainerScreen<InventoryConf
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-		if (mouseButtonEvent.button() == 1 && hoveredSlot instanceof ItemFilterSlot && hoveredSlot.getItem().getItem() instanceof IItemFilter) {
-			click((hoveredSlot.index << 3) | 6);
+		SlotWidget w = getHoveredSlot();
+		if (mouseButtonEvent.button() == 1 && w != null && w.slot() instanceof ItemFilterSlot && w.slot().getItem().getItem() instanceof IItemFilter) {
+			click((w.slot().index << 3) | 6);
 			return true;
 		}
 		return super.mouseClicked(mouseButtonEvent, bl);

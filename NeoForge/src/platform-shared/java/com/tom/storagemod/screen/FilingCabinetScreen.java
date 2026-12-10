@@ -3,11 +3,10 @@ package com.tom.storagemod.screen;
 import java.util.function.Consumer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
@@ -31,17 +30,17 @@ public class FilingCabinetScreen extends TSContainerScreen<FilingCabinetMenu> {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 
-		if (this.insideScrollbar(mouseX, mouseY)) {
+		if (this.insideScrollbar(graphics.mouseX(), graphics.mouseY())) {
 			graphics.requestCursor(this.isScrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
 		}
 
 		int xscr = this.leftPos + 174;
 		int yscr = this.topPos + 18;
 		int yscr2 = yscr + containerRows * 18;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, xscr, yscr + (int) ((yscr2 - yscr - 17) * this.currentScroll), 12, 15);
+		graphics.blitSprite(GuiPipeline.TEXTURED, SCROLLER_SPRITE, xscr, yscr + (int) ((yscr2 - yscr - 17) * this.currentScroll), 12, 15);
 	}
 
 	protected boolean insideScrollbar(final double xm, final double ym) {
@@ -55,14 +54,13 @@ public class FilingCabinetScreen extends TSContainerScreen<FilingCabinetMenu> {
 	}
 
 	@Override
-	public void extractBackground(final GuiGraphicsExtractor gr, final int mouseX, final int mouseY,
-			final float a) {
-		super.extractBackground(gr, mouseX, mouseY, a);
+	public void extractBackground(final GuiGraphicsExtractor gr) {
+		super.extractBackground(gr);
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		gr.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, i, j, 0, 0, this.imageWidth, this.containerRows * 18 + 17, 256, 256);
-		gr.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, i, j + this.containerRows * 18 + 17, 0, 126, this.imageWidth, 96, 256, 256);
-		gr.blit(RenderPipelines.GUI_TEXTURED, SIDE_SCROLLBAR, i + 170, j, 0, 0, 24, 115, 24, 115, 24, 115);
+		gr.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, i, j, 0, 0, this.imageWidth, this.containerRows * 18 + 17, 256, 256);
+		gr.blit(GuiPipeline.TEXTURED, CONTAINER_BACKGROUND, i, j + this.containerRows * 18 + 17, 0, 126, this.imageWidth, 96, 256, 256);
+		gr.blit(GuiPipeline.TEXTURED, SIDE_SCROLLBAR, i + 170, j, 0, 0, 24, 115, 24, 115, 24, 115);
 	}
 
 	@Override
@@ -85,7 +83,7 @@ public class FilingCabinetScreen extends TSContainerScreen<FilingCabinetMenu> {
 	public boolean mouseScrolled(double p_mouseScrolled_1_, double p_mouseScrolled_3_, double xd, double p_mouseScrolled_5_) {
 		int i = (this.menu.getContainerSize() + 9 - 1) / 9 - 5;
 		this.currentScroll = (float)(this.currentScroll - p_mouseScrolled_5_ / i);
-		this.currentScroll = Mth.clamp(this.currentScroll, 0.0F, 1.0F);
+		this.currentScroll = Math.clamp(this.currentScroll, 0.0F, 1.0F);
 		return true;
 	}
 
@@ -104,7 +102,7 @@ public class FilingCabinetScreen extends TSContainerScreen<FilingCabinetMenu> {
 			int yscr = this.topPos + 18;
 			int yscr2 = yscr + containerRows * 18;
 			currentScroll = ((float)event.y() - yscr - 7.5F) / (yscr2 - yscr - 15F);
-			currentScroll = Mth.clamp(currentScroll, 0.0F, 1.0F);
+			currentScroll = Math.clamp(currentScroll, 0.0F, 1.0F);
 			return true;
 		} else {
 			return super.mouseDragged(event, dx, dy);

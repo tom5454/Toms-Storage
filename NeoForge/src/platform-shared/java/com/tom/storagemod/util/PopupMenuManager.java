@@ -42,11 +42,11 @@ public class PopupMenuManager {
 		this.selected = -1;
 	}
 
-	public boolean extract(GuiGraphicsExtractor g, Font font, int pMouseX, int pMouseY) {
+	public boolean extract(GuiGraphicsExtractor g, Font font) {
 		if(menu != null) {
 			g.setTooltipForNextFrame(font,
 					IntStream.range(0, menu.size())
-					.mapToObj(i -> menu.get(i).getHoveredText(pMouseX - x, pMouseY - y - i * 10, selected == i).getVisualOrderText())
+					.mapToObj(i -> menu.get(i).getHoveredText(g.mouseX() - x, g.mouseY() - y - i * 10, selected == i).getVisualOrderText())
 					.toList(),
 					DefaultTooltipPositioner.INSTANCE, x - 12, y + 12, true);
 		}

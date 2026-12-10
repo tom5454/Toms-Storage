@@ -2,11 +2,7 @@ package com.tom.storagemod;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
-import net.irisshaders.iris.pipeline.IrisPipelines;
-import net.irisshaders.iris.pipeline.programs.ShaderKey;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,27 +11,25 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import com.tom.storagemod.client.BakedPaintedModel;
 import com.tom.storagemod.client.ClientUtil;
-import com.tom.storagemod.client.CustomRenderTypes;
 import com.tom.storagemod.client.PaintedExtension;
 import com.tom.storagemod.network.NetworkHandler;
 import com.tom.storagemod.platform.GameObject;
@@ -54,24 +48,26 @@ public class StorageModClient {
 	public static final Identifier CONFIGURATOR_OVERLAY_ID = Identifier.tryBuild(StorageMod.modid, "configurator_info");
 
 	public static void preInit(ModContainer mc, IEventBus bus) {
+		registerScreens(bus);
 		bus.addListener(StorageModClient::initKeybinds);
 		bus.addListener(StorageModClient::bakeModels);
-		bus.addListener(StorageModClient::registerScreens);
-		bus.addListener(StorageModClient::registerPipelines);
 		bus.addListener(StorageModClient::registerOverlays);
 		bus.addListener(StorageModClient::registerClientExtensions);
 		mc.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 	}
 
-	private static void registerScreens(RegisterMenuScreensEvent e) {
-		e.register(Content.storageTerminalMenu.get(), StorageTerminalScreen::new);
-		e.register(Content.craftingTerminalMenu.get(), CraftingTerminalScreen::new);
-		e.register(Content.levelEmitterMenu.get(), LevelEmitterScreen::new);
-		e.register(Content.inventoryLink.get(), InventoryLinkScreen::new);
-		e.register(Content.itemFilterMenu.get(), ItemFilterScreen::new);
-		e.register(Content.tagItemFilterMenu.get(), TagItemFilterScreen::new);
-		e.register(Content.invConfigMenu.get(), InventoryConfiguratorScreen::new);
-		e.register(Content.filingCabinetMenu.get(), FilingCabinetScreen::new);
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private static void registerScreens(IEventBus bus) {
+		var def = new DeferredClientRegister.MenuScreen(StorageMod.modid);
+		def.registerScreen((DeferredHolder) Content.storageTerminalMenu.holder(), StorageTerminalScreen::new);
+		def.registerScreen((DeferredHolder) Content.craftingTerminalMenu.holder(), CraftingTerminalScreen::new);
+		def.registerScreen((DeferredHolder) Content.levelEmitterMenu.holder(), LevelEmitterScreen::new);
+		def.registerScreen((DeferredHolder) Content.inventoryLink.holder(), InventoryLinkScreen::new);
+		def.registerScreen((DeferredHolder) Content.itemFilterMenu.holder(), ItemFilterScreen::new);
+		def.registerScreen((DeferredHolder) Content.tagItemFilterMenu.holder(), TagItemFilterScreen::new);
+		def.registerScreen((DeferredHolder) Content.invConfigMenu.holder(), InventoryConfiguratorScreen::new);
+		def.registerScreen((DeferredHolder) Content.filingCabinetMenu.holder(), FilingCabinetScreen::new);
+		def.register(bus);
 	}
 
 	public static void clientSetup() {
@@ -82,7 +78,7 @@ public class StorageModClient {
 		event.registerAboveAll(CONFIGURATOR_OVERLAY_ID, StorageModClient::renderConfiguratorOverlay);
 	}
 
-	public static void renderConfiguratorOverlay(GuiGraphicsExtractor gr, DeltaTracker p_348559_) {
+	public static void renderConfiguratorOverlay(GuiGraphicsExtractor gr) {
 		ClientUtil.drawConfiguratorOverlay(gr);
 	}
 
@@ -128,18 +124,5 @@ public class StorageModClient {
 		if(openTerm.consumeClick()) {
 			NetworkHandler.openTerminal();
 		}
-	}
-
-	private static void registerPipelines(RegisterRenderPipelinesEvent event) {
-		CustomRenderTypes.linesNoDepth();//Class init
-		pipelines.forEach(event::registerPipeline);
-	}
-
-	public static Supplier<RenderPipeline> registerPipeline(Supplier<RenderPipeline> factory) {
-		var pipeline = factory.get();
-		pipelines.add(pipeline);
-		if (ModList.get().isLoaded("iris"))
-			IrisPipelines.assignPipeline(pipeline, ShaderKey.LINES);
-		return () -> pipeline;
 	}
 }

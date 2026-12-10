@@ -8,7 +8,6 @@ import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -139,8 +138,8 @@ public class StorageTerminalBlockEntity extends PlatformBlockEntity implements M
 					.forEach(s -> items.merge(s, s, TerminalItemStack::merge));
 					items.replaceAll((k, v) -> new TerminalItemStack(v));
 				}
-				slotCount = Mth.clamp(ii.getSlotCount(), 0, Short.MAX_VALUE);
-				freeCount = Mth.clamp(ii.getFreeSlotCount(), 0, Short.MAX_VALUE);
+				slotCount = Math.clamp(ii.getSlotCount(), 0, Short.MAX_VALUE);
+				freeCount = Math.clamp(ii.getFreeSlotCount(), 0, Short.MAX_VALUE);
 				changeCount++;
 			}
 			updateItems = false;

@@ -7,8 +7,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class PhantomSlot extends Slot {
 
-	public PhantomSlot(Container inv, int slotIndex, int posX, int posY) {
-		super(inv, slotIndex, posX, posY);
+	public PhantomSlot(Container inv, int slotIndex, int posX, int posY, Slot.Section section) {
+		super(inv, slotIndex, posX, posY, section);
 	}
 
 	@Override

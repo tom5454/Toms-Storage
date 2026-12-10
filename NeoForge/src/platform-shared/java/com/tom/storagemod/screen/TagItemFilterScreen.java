@@ -6,9 +6,9 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -101,27 +101,21 @@ public class TagItemFilterScreen extends AbstractFilteredScreen<TagItemFilterMen
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		buttonAllowList.setState(menu.allowList);
 		buttonAdd.active = itemTagList.getSelected() != null;
 		buttonRemove.active = filterList.getSelected() != null;
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
+		itemTagList.tooltip(graphics);
+		filterList.tooltip(graphics);
 	}
 
 	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		super.extractTooltip(graphics, mouseX, mouseY);
-		itemTagList.tooltip(graphics, mouseX, mouseY);
-		filterList.tooltip(graphics, mouseX, mouseY);
-	}
-
-	@Override
-	public void extractBackground(final GuiGraphicsExtractor gr, final int mouseX, final int mouseY,
-			final float a) {
-		super.extractBackground(gr, mouseX, mouseY, a);
+	public void extractBackground(final GuiGraphicsExtractor gr) {
+		super.extractBackground(gr);
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		gr.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		gr.blit(GuiPipeline.TEXTURED, GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 
 	@Override
@@ -154,8 +148,8 @@ public class TagItemFilterScreen extends AbstractFilteredScreen<TagItemFilterMen
 		}
 
 		@Override
-		protected void renderTooltip(GuiGraphicsExtractor graphics, String data, int mouseX, int mouseY) {
-			graphics.setTooltipForNextFrame(font, Component.literal(data), mouseX, mouseY);
+		protected void renderTooltip(GuiGraphicsExtractor graphics, String data) {
+			graphics.setTooltipForNextFrame(font, Component.literal(data), graphics.mouseX(), graphics.mouseY());
 		}
 	}
 

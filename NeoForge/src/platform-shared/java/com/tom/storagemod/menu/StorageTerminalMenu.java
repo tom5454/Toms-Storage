@@ -17,6 +17,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.storage.ValueInput;
@@ -91,16 +92,9 @@ public class StorageTerminalMenu extends RecipeBookMenu implements IDataReceiver
 
 	protected void addPlayerSlots(Inventory playerInventory, int x, int y) {
 		this.playerSlotsStart = slots.size() - 1;
-		for (int i = 0;i < 3;++i) {
-			for (int j = 0;j < 9;++j) {
-				addSlot(new Slot(playerInventory, j + i * 9 + 9, x + j * 18, y + i * 18));
-			}
-		}
+		addStandardInventorySlots(playerInventory, x, y);
 
-		for (int i = 0;i < 9;++i) {
-			addSlot(new Slot(playerInventory, i, x + i * 18, y + 58));
-		}
-		offhand = addSlot(new Slot(playerInventory, 40, 0, y + 58) {
+		offhand = addSlot(new Slot(playerInventory, 40, 0, y + 58, Section.EQUIPMENT) {
 
 			@Override
 			public void setByPlayer(ItemStack p_270479_, ItemStack p_299920_) {

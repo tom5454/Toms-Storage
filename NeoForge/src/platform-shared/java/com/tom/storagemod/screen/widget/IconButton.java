@@ -1,10 +1,10 @@
 package com.tom.storagemod.screen.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -40,18 +40,20 @@ public class IconButton extends Button {
 	 * Draws this button to the screen.
 	 */
 	@Override
-	public void extractContents(GuiGraphicsExtractor st, int mouseX, int mouseY, float pt) {
+	public void extractContents(GuiGraphicsExtractor st) {
 		if (this.visible) {
 			int x = getX();
 			int y = getY();
+			int mouseX = st.mouseX();
+			int mouseY = st.mouseY();
 			this.isHovered = mouseX >= x && mouseY >= y && mouseX < x + this.width && mouseY < y + this.height;
-			st.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(this.active, this.isHoveredOrFocused()), this.getX(), this.getY(), this.getWidth(), this.getHeight());
-			drawIcon(st, mouseX, mouseY, pt);
+			st.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(this.active, this.isHovered() || this.isFocused()), this.getX(), this.getY(), this.getWidth(), this.getHeight());
+			drawIcon(st);
 		}
 	}
 
-	protected void drawIcon(GuiGraphicsExtractor st, int mouseX, int mouseY, float pt) {
-		st.blitSprite(RenderPipelines.GUI_TEXTURED, getIcon(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
+	protected void drawIcon(GuiGraphicsExtractor st) {
+		st.blitSprite(GuiPipeline.TEXTURED, getIcon(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
 	}
 
 	public Identifier getIcon() {

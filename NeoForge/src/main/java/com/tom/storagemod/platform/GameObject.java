@@ -7,8 +7,8 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -28,6 +28,10 @@ public class GameObject<T> {
 
 	public T get() {
 		return value.get();
+	}
+
+	public DeferredHolder<? super T, T> holder() {
+		return value;
 	}
 
 	public static class GameRegistry<T> {

@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.Locale;
 import java.util.function.Function;
 
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 
 import com.mojang.serialization.Codec;
@@ -51,7 +50,7 @@ public enum Priority implements StringRepresentable {
 	}
 
 	public static Priority fromSorting(int sorting) {
-		return Priority.values()[Mth.clamp(sorting + 2, 0, Priority.values().length - 1)];
+		return Priority.values()[Math.clamp(sorting + 2, 0, Priority.values().length - 1)];
 	}
 
 	@Override

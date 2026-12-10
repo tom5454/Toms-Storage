@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 
 import com.tom.storagemod.Content;
@@ -41,17 +42,9 @@ public class InventoryConfiguratorMenu extends AbstractContainerMenu {
 
 		Container inv = f == null ? new SimpleContainer(1) : f.filter;
 
-		addSlot(new ItemFilterSlot(inv, 0, 80, 32));
+		addSlot(new ItemFilterSlot(inv, 0, 80, 32, Section.CONTAINER));
 
-		for(int k = 0; k < 3; ++k) {
-			for(int i1 = 0; i1 < 9; ++i1) {
-				this.addSlot(new Slot(pinv, i1 + k * 9 + 9, 8 + i1 * 18, 84 + k * 18));
-			}
-		}
-
-		for(int l = 0; l < 9; ++l) {
-			this.addSlot(new Slot(pinv, l, 8 + l * 18, 142));
-		}
+		addStandardInventorySlots(pinv, 8, 84);
 
 		addDataSlot(DataSlots.create(v -> priority = Priority.VALUES[v % Priority.VALUES.length], () -> f.getPriority().ordinal()));
 		addDataSlot(DataSlots.create(v -> side = Direction.from3DDataValue(v), () -> f.getSide().ordinal()));

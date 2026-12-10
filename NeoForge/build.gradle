@@ -42,7 +42,7 @@ repositories {
 }
 
 base {
-    archivesName = 'toms_storage-26.3'
+    archivesName = 'toms_storage-26.4'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -65,6 +65,8 @@ neoForge {
 
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            
+            environment "__GL_THREADED_OPTIMIZATIONS", "0"
         }
 
         server {
@@ -129,11 +131,11 @@ sourceSets {
 	main {
 		java {
 			srcDir "src/platform-shared/java"
-			//*if(!useLib)*/exclude "com/tom/storagemod/rei/**"
-			//*if(!useLib)*/exclude "com/tom/storagemod/jei/**"
+			/*if(!useLib)*/exclude "com/tom/storagemod/rei/**"
+			/*if(!useLib)*/exclude "com/tom/storagemod/jei/**"
 			/*if(!useLib)*/exclude "com/tom/storagemod/emi/**"
 			/*if(!useLib)*/exclude "com/tom/storagemod/top/**"
-			//*if(!useLib)*/exclude "com/tom/storagemod/jade/**"
+			/*if(!useLib)*/exclude "com/tom/storagemod/jade/**"
 			/*if(!useLib)*/exclude "com/tom/storagemod/polymorph/PolymorphTerminalWidget.java"
 		}
 		resources {
@@ -172,9 +174,9 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
     
-	implementation "curse.maven:jade-324717:8892782"
+	//implementation "curse.maven:jade-324717:8892782"
 	
-	compileOnly "mezz.jei:jei-26.3-neoforge-api:31.6.0.25"
+	/*compileOnly "mezz.jei:jei-26.3-neoforge-api:31.6.0.25"
 	compileOnly "mezz.jei:jei-26.3-common-api:31.6.0.25"
 	// at runtime, use the full JEI jar
 	runtimeOnly "mezz.jei:jei-26.3-neoforge:31.6.0.25"
@@ -189,15 +191,15 @@ dependencies {
 	implementation "dev.architectury:architectury-neoforge:22.0.5"
 	
 	runtimeOnly "top.theillusivec4.curios:curios-neoforge:17.0.0-beta.3+26.3"
-	compileOnly "top.theillusivec4.curios:curios-neoforge:17.0.0-beta.3+26.3:api"
+	compileOnly "top.theillusivec4.curios:curios-neoforge:17.0.0-beta.3+26.3:api"*/
     
     if(useLib) {
-    	compileOnly "curse.maven:vivecraft-667903:6060497"
+    	/*compileOnly "curse.maven:vivecraft-667903:6060497"
     	
     	compileOnly "dev.emi:emi-neoforge:1.1.7+1.21:api"
 		runtimeOnly "dev.emi:emi-neoforge:1.1.7+1.21"
 
-		implementation "curse.maven:polymorph-388800:5995380"
+		implementation "curse.maven:polymorph-388800:5995380"*/
     } else {
     	//compileOnly files("libs/curios_dummy.jar")
     	compileOnly files("libs/vc_dummy.jar")

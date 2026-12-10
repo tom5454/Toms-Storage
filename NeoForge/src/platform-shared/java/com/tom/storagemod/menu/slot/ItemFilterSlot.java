@@ -8,8 +8,8 @@ import com.tom.storagemod.item.IItemFilter;
 
 public class ItemFilterSlot extends Slot {
 
-	public ItemFilterSlot(Container inv, int slotIndex, int posX, int posY) {
-		super(inv, slotIndex, posX, posY);
+	public ItemFilterSlot(Container inv, int slotIndex, int posX, int posY, Slot.Section section) {
+		super(inv, slotIndex, posX, posY, section);
 	}
 
 	@Override
