@@ -31,8 +31,11 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IMultiTh
 		if (h == null)return 0L;
 		if (lastUpdate != level.getGameTime()) {
 			int slots = h.size();
-			if (lastItems.length != slots)lastItems = new StoredItemStack[slots];
 			boolean change = false;
+			if (lastItems.length != slots) {
+				lastItems = new StoredItemStack[slots];
+				change = true;
+			}
 
 			for (int i = 0;i<slots;i++) {
 				NeoStack is = new NeoStack(h, i);
