@@ -5,22 +5,24 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.Container;
-import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import com.tom.storagemod.Content;
 import com.tom.storagemod.util.TickerUtil.TickableServer;
 
-public class OpenCrateBlockEntity extends BlockEntity implements TickableServer, Container {
+public class OpenCrateBlockEntity extends BlockEntity implements TickableServer {
 	private List<ItemEntity> items = new ArrayList<>();
+	private Handler handler = new Handler();
 
 	public OpenCrateBlockEntity(BlockPos pos, BlockState state) {
 		super(Content.openCrateBE.get(), pos, state);
@@ -36,80 +38,117 @@ public class OpenCrateBlockEntity extends BlockEntity implements TickableServer,
 		}
 	}
 
-	@Override
-	public int getContainerSize() {
-		return items.size() + 1;
+	public ResourceHandler<ItemResource> getHandler() {
+		return handler;
 	}
 
-	@Override
-	public boolean isEmpty() {
-		return items.isEmpty();
+	private class State {
+		private ItemStack spawn;
+		private ItemEntity entity;
+		private int remove;
 	}
 
-	@Override
-	public ItemStack getItem(int index) {
-		if(items.size() > index){
-			ItemEntity ent = items.get(index);
-			if(ent.isAlive())return ent.getItem();
-			else return ItemStack.EMPTY;
-		}else return ItemStack.EMPTY;
-	}
+	private class Handler extends SnapshotJournal<List<State>> implements ResourceHandler<ItemResource> {
+		private List<State> state = new ArrayList<>();
 
-	@Override
-	public ItemStack removeItem(int index, int count) {
-		if(items.size() > index){
-			ItemEntity ent = items.get(index);
-			if(ent.isAlive()){
-				ItemStack s = ent.getItem().split(count);
-				if(ent.getItem().isEmpty())ent.remove(RemovalReason.KILLED);
-				return s;
+		@Override
+		public int size() {
+			return items.size() + 1;
+		}
+
+		@Override
+		public ItemResource getResource(int index) {
+			if (items.size() > index){
+				ItemEntity ent = items.get(index);
+				if(ent.isAlive())return ItemResource.of(ent.getItem());
+				else return ItemResource.EMPTY;
+			} else return ItemResource.EMPTY;
+		}
+
+		@Override
+		public long getAmountAsLong(int index) {
+			if (items.size() > index){
+				ItemEntity ent = items.get(index);
+				if(ent.isAlive())return ent.getItem().count();
 			}
-			else return ItemStack.EMPTY;
-		}else return ItemStack.EMPTY;
-	}
+			return 0;
+		}
 
-	@Override
-	public ItemStack removeItemNoUpdate(int index) {
-		if(items.size() > index){
-			ItemEntity ent = items.get(index);
-			if(ent.isAlive()){
-				ItemStack s = ent.getItem();
-				ent.remove(RemovalReason.KILLED);
-				return s;
+		@Override
+		public long getCapacityAsLong(int index, ItemResource resource) {
+			return 64;
+		}
+
+		@Override
+		public boolean isValid(int index, ItemResource resource) {
+			return index == items.size();
+		}
+
+		@Override
+		public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+			if (amount < 1) return 0;
+			updateSnapshots(transaction);
+			State state = new State();
+			state.spawn = resource.toStack(amount);
+			this.state.add(state);
+			return amount;
+		}
+
+		@Override
+		public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+			if (amount < 1)return 0;
+			int ext = 0;
+			for (ItemEntity e : new ArrayList<>(items)) {
+				if(resource.matches(e.getItem()) && e.isAlive()) {
+					ext += extract0(e, amount - ext, transaction);
+					if(ext == amount)break;
+				}
 			}
-			else return ItemStack.EMPTY;
-		}else return ItemStack.EMPTY;
-	}
+			return ext;
+		}
 
-	@Override
-	public void setItem(int index, ItemStack stack) {
-		BlockState state = level.getBlockState(worldPosition);
-		Direction f = Direction.UP;
-		if(state.getBlock() == Content.openCrate.get())f = state.getValue(BlockStateProperties.FACING);
-		BlockPos p = worldPosition.relative(f);
-		ItemEntity entityitem = new ItemEntity(level, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, stack);
-		entityitem.setDefaultPickUpDelay();
-		entityitem.setDeltaMovement(Vec3.ZERO);
-		level.addFreshEntity(entityitem);
-		items.add(entityitem);
-	}
+		private long extract0(ItemEntity ent, int maxAmount, TransactionContext transaction) {
+			if (maxAmount < 1)return 0;
+			if (ent == null)return 0;
+			updateSnapshots(transaction);
+			State state = new State();
+			state.entity = ent;
+			state.remove = Math.min(maxAmount, ent.getItem().getCount());
+			this.state.add(state);
+			return state.remove;
+		}
 
-	@Override
-	public int getMaxStackSize() {
-		return 64;
-	}
+		@Override
+		protected List<State> createSnapshot() {
+			return new ArrayList<>(state);
+		}
 
-	@Override
-	public boolean stillValid(Player player) {
-		return true;
-	}
+		@Override
+		protected void revertToSnapshot(List<State> snapshot) {
+			this.state = new ArrayList<>(snapshot);
+		}
 
-	@Override
-	public boolean canPlaceItem(int index, ItemStack stack) {
-		return index == items.size();
-	}
-
-	@Override
-	public void clearContent() {
+		@Override
+		protected void onRootCommit(List<State> originalState) {
+			if(!state.isEmpty()) {
+				state.forEach(s -> {
+					if(s.spawn != null) {
+						BlockState state = level.getBlockState(worldPosition);
+						Direction f = Direction.UP;
+						if(state.getBlock() == Content.openCrate.get())f = state.getValue(BlockStateProperties.FACING);
+						BlockPos p = worldPosition.relative(f);
+						ItemEntity entityitem = new ItemEntity(level, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, s.spawn);
+						entityitem.setDefaultPickUpDelay();
+						entityitem.setDeltaMovement(Vec3.ZERO);
+						level.addFreshEntity(entityitem);
+						items.add(entityitem);
+					} else if(s.entity != null) {
+						s.entity.getItem().split(s.remove);
+						if(s.entity.getItem().isEmpty())s.entity.discard();
+					}
+				});
+			}
+			state = new ArrayList<>();
+		}
 	}
 }
