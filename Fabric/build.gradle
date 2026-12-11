@@ -107,6 +107,8 @@ dependencies {
     if(useLib) {
 		implementation "maven.modrinth:polymorph:Ng5Y6KVo"
 		
+		compileOnly('maven.modrinth:vivecraft:26.2-1.3.14-fabric')
+		
     	compileOnly  "dev.emi:emi-fabric:1.1.13+1.21.1:api"
 		localRuntime "dev.emi:emi-fabric:1.1.13+1.21.1"
 	} else {*/

@@ -58,7 +58,6 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 	protected void init() {
 		super.init();
 		this.widthTooNarrow = this.width < 379;
-		if(this.recipeBookGui.isVisible())recipeBookGui.toggleVisibility();
 		this.recipeBookGui.init(this.width, this.height, this.minecraft);
 		this.updateScreenPositions();
 		addWidget(recipeBookGui);
