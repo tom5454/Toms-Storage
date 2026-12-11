@@ -70,7 +70,7 @@ public class StorageMod {
 	}
 
 	private void registerCapabilities(RegisterCapabilitiesEvent event) {
-		event.registerBlockEntity(Capabilities.Item.BLOCK, Content.openCrateBE.get(), (be, side) -> VanillaContainerWrapper.of(be));
+		event.registerBlockEntity(Capabilities.Item.BLOCK, Content.openCrateBE.get(), (be, side) -> be.getHandler());
 		event.registerBlockEntity(Capabilities.Item.BLOCK, Content.connectorBE.get(), (be, side) -> new PlatformItemHandler(be));
 		event.registerBlockEntity(Capabilities.Item.BLOCK, Content.invInterfaceBE.get(), (be, side) -> new PlatformItemHandler(be));
 		event.registerBlockEntity(Capabilities.Item.BLOCK, Content.filingCabinetBE.get(), (be, side) -> VanillaContainerWrapper.of(be.getInv()));
