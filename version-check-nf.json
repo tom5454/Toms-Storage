@@ -13,14 +13,28 @@
 		"1.21.6-latest": "2.4.1",
 		"1.21.7-latest": "2.5.2",
 		"1.21.8-latest": "2.6.0",
-		"1.21.10-latest": "2.7.1",
-		"1.21.11-latest": "2.8.1",
+		"1.21.10-latest": "2.7.2",
+		"1.21.11-latest": "2.8.2",
 		"26.1-latest": "2.9.3",
 		"26.1.1-latest": "2.9.3",
-		"26.1.2-latest": "2.10.2",
-		"26.2-latest": "2.11.2"
+		"26.1.2-latest": "2.10.4",
+		"26.2-latest": "2.11.4",
+		"26.3-latest": "2.12.4",
+		"26.4-latest": "2.13.0"
+	},
+	"26.4": {
+		"2.13.0": "26.4 port"
+	},
+	"26.3": {
+		"2.12.4": "Fixed dupe bug with Open Crate",
+		"2.12.3": "Fixed occasional crash when breaking inventories connected to storage networks (Closes #798)\nRe-enabled The One Probe compat\nFixed crash with REI plugin (Closes #793)",
+		"2.12.2": "Fix crash on NeoForge 26.3.0.37-beta+",
+		"2.12.1": "Fix terminal search not working (Closes #795)\nImplement JEI integration (Closes #796)\nFixed crash with newer NeoForge versions (Closes #797)\nRe-enable space click",
+		"2.12.0": "26.3 port"		
 	},
 	"26.2": {
+		"2.11.4": "Fixed dupe bug with Open Crate",
+		"2.11.3": "Fixed occasional crash when breaking inventories connected to storage networks (Closes #798)\nRe-enabled The One Probe compat\nFixed crash with REI plugin (Closes #793)",
 		"2.11.2": "Fixed Filing Cabinet only accepting items if scrolled to an empty section (Closes #765)\nFixed recipe advancements (Closes #785)\nFixed duplication bug with Create Aero (Closes #758)\nImprove duplicate inventory detection (Closes #761)\nFixed JEI view recipe not working (Closes #780)",
 		"2.11.1": "Fix items not disappearing from terminals until re-opening\nFix JEI/REI/EMI recipes showing missing items (Closes #769)",
 		"2.11.0": "Improve terminal performance (Closes #532)\nAdded more sorting options (#640)\n- Space Efficiency (Stack count)\n- Item ID\n- Creative Tab Order\nUpdated Brazilian and Russian translations (#728, #741)\n\nFix crash with Polymer (Closes #767)",
@@ -28,6 +42,8 @@
 		"2.10.0": "26.2 port"
 	},
 	"26.1.2": {
+		"2.10.4": "Fixed dupe bug with Open Crate",
+		"2.10.3": "Fixed occasional crash when breaking inventories connected to storage networks (Closes #798)\nRe-enabled The One Probe compat\nFixed crash with REI plugin (Closes #793)",
 		"2.10.2": "Fixed Filing Cabinet only accepting items if scrolled to an empty section (Closes #765)\nFixed recipe advancements (Closes #785)\nFixed duplication bug with Create Aero (Closes #758)\nImprove duplicate inventory detection (Closes #761)\nFixed JEI view recipe not working (Closes #780)",
 		"2.10.1": "Fix items not disappearing from terminals until re-opening\nFix JEI/REI/EMI recipes showing missing items (Closes #769)",
 		"2.10.0": "Improve terminal performance (Closes #532)\nAdded more sorting options (#640)\n- Space Efficiency (Stack count)\n- Item ID\n- Creative Tab Order\nUpdated Brazilian and Russian translations (#728, #741)\n\nFix crash with Polymer (Closes #767)",
@@ -46,6 +62,7 @@
 		"2.9.0": "26.1 update"
 	},
 	"1.21.11": {
+		"2.8.2": "Fixed dupe bug with Open Crate",
 		"2.8.1": "Fix sophisticated storage compat",
 		"2.8.0": "Added Sophisticated Storage compat for detecting multiblock inventories (#306, Closes #648)\nFixed Inventory Configurator bug with multiblock inventories\nFixed onlyTrimsConnect (Closes #692)\nImproved French translations (#695)\nIncrease Level Emitter limit to signed int limit 2.1B (Closes #671)",
 		"2.7.3": "JEI support on 1.21.11 (Closes #688)",
@@ -54,6 +71,7 @@
 		"2.7.0": "1.21.11 port"
 	},
 	"1.21.10": {
+		"2.7.2": "Fixed dupe bug with Open Crate",
 		"2.7.1": "Fix sophisticated storage compat",
 		"2.7.0": "Added Sophisticated Storage compat for detecting multiblock inventories (#306, Closes #648)\nFixed Inventory Configurator bug with multiblock inventories\nFixed onlyTrimsConnect (Closes #692)\nImproved French translations (#695)\nIncrease Level Emitter limit to signed int limit 2.1B (Closes #671)",
 		"2.6.3": "Fixed crash on NeoForge (Closes #673, #571)\nMade painted blocks scrapable with axes and added missing item cleaning recipes (Closes #663)\nAdded Inventory Hopper information to TOP and Jade (Closes #679)",
