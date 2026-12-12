@@ -21,6 +21,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.SessionSearchTrees;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,7 +35,9 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -53,6 +57,7 @@ import com.tom.storagemod.StorageMod;
 import com.tom.storagemod.client.ClientUtil;
 import com.tom.storagemod.inventory.StoredItemStack;
 import com.tom.storagemod.inventory.TerminalItemStack;
+import com.tom.storagemod.inventory.sorting.ComparatorType;
 import com.tom.storagemod.inventory.sorting.SortingTypes;
 import com.tom.storagemod.menu.StorageTerminalMenu;
 import com.tom.storagemod.menu.StorageTerminalMenu.SlotStorage;
@@ -343,6 +348,9 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 				}
 			} catch (Exception e) {
 			}
+			if (!menu.noSort && sortingType == SortingTypes.TYPE && ensureCreativeTabsBuilt()) {
+				ComparatorType.clearCache();
+			}
 			Collections.sort(getMenu().itemListClientSorted, menu.noSort ? sortComp : sortingType.create(reverseSort));
 			if(!searchLast.equals(searchString)) {
 				getMenu().scrollTo(0);
@@ -365,6 +373,27 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			refreshItemList = false;
 			this.searchLast = searchString;
 		}
+	}
+
+	private boolean ensureCreativeTabsBuilt() {
+		if (minecraft == null || minecraft.player == null || minecraft.level == null)return false;
+		ClientPacketListener connection = minecraft.getConnection();
+		if (connection == null)return false;
+		FeatureFlagSet enabledFeatures = connection.enabledFeatures();
+		if (enabledFeatures == null)return false;
+		var registryAccess = minecraft.level.registryAccess();
+		if (registryAccess == null)return false;
+		boolean hasPermissions = minecraft.player.canUseGameMasterBlocks() && minecraft.options.operatorItemsTab().get();
+		if (CreativeModeTabs.tryRebuildTabContents(enabledFeatures, hasPermissions, registryAccess)) {
+			SessionSearchTrees searchTrees = connection.searchTrees();
+			if (searchTrees != null) {
+				List<ItemStack> items = List.copyOf(CreativeModeTabs.searchTab().getDisplayItems());
+				searchTrees.updateCreativeTooltips(registryAccess, items);
+				searchTrees.updateCreativeTags(items);
+			}
+			return true;
+		}
+		return false;
 	}
 
 	private void addStackToClientList(TerminalItemStack is) {
