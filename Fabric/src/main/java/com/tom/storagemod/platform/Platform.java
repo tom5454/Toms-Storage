@@ -40,6 +40,7 @@ import com.tom.storagemod.StorageMod;
 import com.tom.storagemod.platform.GameObject.GameRegistry;
 import com.tom.storagemod.platform.GameObject.GameRegistryBE;
 
+import eu.pb4.trinkets.api.TrinketsApi;
 import io.netty.buffer.ByteBuf;
 
 public class Platform {
@@ -76,13 +77,13 @@ public class Platform {
 
 	private static boolean trinkets = FabricLoader.getInstance().isModLoaded("trinkets");
 	public static <T> T checkExtraSlots(Player player, Predicate<ItemStack> is, T def, Function<ItemStack, T> map) {
-		/*if(trinkets) {
+		if(trinkets) {
 			var tc = TrinketsApi.getAttachment(player);
 			if(tc != null) {
 				var s = tc.equipped(is, false);
 				if(!s.isEmpty())return map.apply(s.get(0).get());
 			}
-		}*/
+		}
 		return def;
 	}
 

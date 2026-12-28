@@ -3,6 +3,8 @@ package com.tom.storagemod.rei;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+
 import com.tom.storagemod.Content;
 import com.tom.storagemod.screen.AbstractStorageTerminalScreen;
 import com.tom.storagemod.screen.IScreen;
@@ -41,8 +43,8 @@ public class REIPlugin implements REIClientPlugin {
 	public void registerScreens(ScreenRegistry registry) {
 		registry.registerFocusedStack((scr, point) -> {
 			if(scr instanceof AbstractStorageTerminalScreen<?> t) {
-				net.minecraft.world.inventory.Slot sl = t.getHoveredSlot();
-				if(sl != null)return CompoundEventResult.interruptTrue(EntryStack.of(VanillaEntryTypes.ITEM, sl.getItem()));
+				SlotWidget sl = t.getHoveredSlot();
+				if(sl != null)return CompoundEventResult.interruptTrue(EntryStack.of(VanillaEntryTypes.ITEM, sl.slot().getItem()));
 			}
 			return CompoundEventResult.pass();
 		});

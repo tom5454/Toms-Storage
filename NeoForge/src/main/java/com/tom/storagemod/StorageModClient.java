@@ -13,13 +13,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -58,7 +58,7 @@ public class StorageModClient {
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	private static void registerScreens(IEventBus bus) {
-		var def = new DeferredClientRegister.MenuScreen(StorageMod.modid);
+		var def = DependentDeferredRegister.createMenuScreens(StorageMod.modid);
 		def.registerScreen((DeferredHolder) Content.storageTerminalMenu.holder(), StorageTerminalScreen::new);
 		def.registerScreen((DeferredHolder) Content.craftingTerminalMenu.holder(), CraftingTerminalScreen::new);
 		def.registerScreen((DeferredHolder) Content.levelEmitterMenu.holder(), LevelEmitterScreen::new);
@@ -74,7 +74,7 @@ public class StorageModClient {
 		NeoForge.EVENT_BUS.register(StorageModClient.class);
 	}
 
-	public static void registerOverlays(RegisterGuiLayersEvent event) {
+	public static void registerOverlays(RegisterHudLayersEvent event) {
 		event.registerAboveAll(CONFIGURATOR_OVERLAY_ID, StorageModClient::renderConfiguratorOverlay);
 	}
 

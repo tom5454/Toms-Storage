@@ -131,11 +131,11 @@ sourceSets {
 	main {
 		java {
 			srcDir "src/platform-shared/java"
-			/*if(!useLib)*/exclude "com/tom/storagemod/rei/**"
-			/*if(!useLib)*/exclude "com/tom/storagemod/jei/**"
+			//*if(!useLib)*/exclude "com/tom/storagemod/rei/**"
+			//*if(!useLib)*/exclude "com/tom/storagemod/jei/**"
 			/*if(!useLib)*/exclude "com/tom/storagemod/emi/**"
 			/*if(!useLib)*/exclude "com/tom/storagemod/top/**"
-			/*if(!useLib)*/exclude "com/tom/storagemod/jade/**"
+			//*if(!useLib)*/exclude "com/tom/storagemod/jade/**"
 			/*if(!useLib)*/exclude "com/tom/storagemod/polymorph/PolymorphTerminalWidget.java"
 		}
 		resources {
@@ -174,23 +174,23 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
     
-	//implementation "curse.maven:jade-324717:8892782"
+	implementation "curse.maven:jade-324717:10398159"
 	
-	/*compileOnly "mezz.jei:jei-26.3-neoforge-api:31.6.0.25"
-	compileOnly "mezz.jei:jei-26.3-common-api:31.6.0.25"
+	compileOnly "mezz.jei:jei-26.4.1-neoforge-api:32.5.0.18"
+	compileOnly "mezz.jei:jei-26.4.1-common-api:32.5.0.18"
 	// at runtime, use the full JEI jar
-	runtimeOnly "mezz.jei:jei-26.3-neoforge:31.6.0.25"
+	runtimeOnly "mezz.jei:jei-26.4.1-neoforge:32.5.0.18"
 	
-	compileOnly('maven.modrinth:sophisticated-core:26.3-1.5.6.2382')
-	compileOnly('maven.modrinth:sophisticated-storage:26.3-1.5.117.2156')
+	/*compileOnly('maven.modrinth:sophisticated-core:26.3-1.5.6.2382')
+	compileOnly('maven.modrinth:sophisticated-storage:26.3-1.5.117.2156')*/
 	
-	compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:26.3.824"
-	compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:26.3.824"
-	implementation "me.shedaniel:RoughlyEnoughItems-neoforge:26.3.824"
-	implementation "me.shedaniel.cloth:cloth-config-neoforge:26.3.159"
-	implementation "dev.architectury:architectury-neoforge:22.0.5"
+	compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:26.4.827"
+	compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:26.4.827"
+	implementation "me.shedaniel:RoughlyEnoughItems-neoforge:26.4.827"
+	implementation "me.shedaniel.cloth:cloth-config-neoforge:26.4.173"
+	implementation "dev.architectury:architectury-neoforge:23.3.6"
 	
-	runtimeOnly "top.theillusivec4.curios:curios-neoforge:17.0.0-beta.3+26.3"
+	/*runtimeOnly "top.theillusivec4.curios:curios-neoforge:17.0.0-beta.3+26.3"
 	compileOnly "top.theillusivec4.curios:curios-neoforge:17.0.0-beta.3+26.3:api"*/
     
     if(useLib) {

@@ -317,13 +317,4 @@ public class InventoryCableConnectorBlock extends BaseEntityBlock implements IIn
 			}
 		}
 	}
-
-	@Override
-	public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
-		if (level instanceof ServerLevel l) {
-			InventoryCableNetwork n = InventoryCableNetwork.getNetwork(l);
-			n.markNodeInvalid(pos);
-			n.markNodeInvalid(neighbor);
-		}
-	}
 }

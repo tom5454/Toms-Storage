@@ -30,8 +30,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -737,12 +740,13 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		refreshItemList = true;
 	}
 
-	/*private FakeSlot fakeSlotUnderMouse = new FakeSlot();
+	private FakeSlot fakeSlotUnderMouse = new FakeSlot();
+	private SlotWidget fakeWidget = new SlotWidget(fakeSlotUnderMouse, minecraft, 0, 0, 0, null);
 	private static class FakeSlot extends Slot {
 		private static final Container DUMMY = new SimpleContainer(1);
 
 		public FakeSlot() {
-			super(DUMMY, 0, Integer.MIN_VALUE, Integer.MIN_VALUE);
+			super(DUMMY, 0, Integer.MIN_VALUE, Integer.MIN_VALUE, Section.CONTAINER);
 		}
 
 		@Override
@@ -757,15 +761,15 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		public ItemStack remove(int p_40227_) {
 			return ItemStack.EMPTY;
 		}
-	}*/
+	}
 
 	@Override
 	public SlotWidget getHoveredSlot() {
 		SlotWidget s = super.getHoveredSlot();
 		if(s != null)return s;
 		if(slotIDUnderMouse > -1 && getMenu().getSlotByID(slotIDUnderMouse).stack != null) {
-			//fakeSlotUnderMouse.container.setItem(0, getMenu().getSlotByID(slotIDUnderMouse).stack.getStack());
-			//return fakeSlotUnderMouse;
+			fakeSlotUnderMouse.container.setItem(0, getMenu().getSlotByID(slotIDUnderMouse).stack.getStack());
+			return fakeWidget;
 		}
 		return null;
 	}
